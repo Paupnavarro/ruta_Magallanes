@@ -294,6 +294,7 @@
 
         // --- Core App Logic ---
         async function callGemini(payload) {
+            if (!getApiKey()) throw new Error("falta la clau d'API de Gemini: posa-la a la roda dentada de la pantalla d'inici");
              const url = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${getApiKey()}`;
              const response = await fetch(url, {
                 method: 'POST',
@@ -301,7 +302,9 @@
                 body: JSON.stringify(payload)
             });
             if (!response.ok) {
-                throw new Error(`Gemini API Error: ${response.statusText}`);
+                let detail = `${response.status}`;
+                try { const e = await response.json(); detail = `${response.status}: ${e.error?.message || ''}`; } catch (_) {}
+                throw new Error(detail);
             }
             return response.json();
         }
@@ -424,7 +427,7 @@ del segle XVI.`;
                 const aiText = (result.candidates?.[0]?.content?.parts || []).filter(p => p.text && !p.thought).map(p => p.text).join('');
                 if (aiText) { addMessage('ai', aiText); conversationHistory.push({ role: "model", parts: [{ text: aiText }] }); } 
                 else { throw new Error("Invalid text response."); }
-            } catch (error) { console.error("AI response error:", error); showError(questionError, "apiError"); if (conversationHistory.length > 0 && conversationHistory[conversationHistory.length - 1].role === 'user') { conversationHistory.pop(); }
+            } catch (error) { console.error("AI response error:", error); showError(questionError, "apiError"); questionError.textContent += ` (${error.message})`; if (conversationHistory.length > 0 && conversationHistory[conversationHistory.length - 1].role === 'user') { conversationHistory.pop(); }
             } finally { setLoading(false); }
         }
         
