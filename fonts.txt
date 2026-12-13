@@ -1,0 +1,23 @@
+# DOSSIER DE FONTS - Simulador Magallanes-Elcano
+# Les línies que comencen amb # són instruccions: l'aplicació no les llegeix.
+# Escriu la informació sota cada apartat. Pots afegir apartats nous quan vulguis.
+# Mentre els apartats estiguin buits, l'aplicació funciona igual que ara.
+# Atenció: el repositori és públic. Posa-hi només resums propis o textos de domini públic.
+
+== L'EXPEDICIÓ ==
+
+
+== LES NAUS ==
+
+
+== LA TRIPULACIÓ I ELS PERSONATGES ==
+
+
+== LA RUTA I LES DATES ==
+
+
+== LA VIDA A BORD (menjar, feines, malalties, creences) ==
+
+
+== CONFLICTES I MOTINS ==
+
