@@ -41,10 +41,7 @@
         .chat-bubble { max-width: 80%; padding: 0.75rem 1rem; border-radius: 1rem; margin-bottom: 0.5rem; word-wrap: break-word; }
         .loader { width: 20px; height: 20px; border-radius: 50%; display: inline-block; position: relative; border: 3px solid; border-color: #FFF #FFF transparent transparent; box-sizing: border-box; animation: rotation 1s linear infinite; }
         @keyframes rotation { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
-        .voice-label { display: inline-block; background-color: var(--bg-tertiary); padding: 0.5rem 1rem; border-radius: 9999px; cursor: pointer; transition: background-color 0.2s; border: 2px solid transparent; color: var(--text-primary); }
-        .voice-input:checked + .voice-label { background-color: var(--accent-primary); border-color: var(--accent-hover); color: white; }
-        .voice-input { display: none; }
-        #image-modal, #settings-modal { transition: opacity 0.3s ease; }
+        #settings-modal { transition: opacity 0.3s ease; }
         .styled-select {
             background-color: var(--bg-tertiary);
             border: 1px solid var(--border-color);
@@ -62,20 +59,9 @@
                 </button>
 
                 <h1 class="text-3xl font-bold mb-2 mx-10" style="color: var(--accent-primary);" data-i18n="appTitle">Simulador d'Entrevistes</h1>
-                <p class="mb-6" style="color: var(--text-tertiary);" data-i18n="appDescription">Indica amb quin personatge i veu vols conversar.</p>
+                <p class="mb-6" style="color: var(--text-tertiary);" data-i18n="appDescription">Indica amb quin personatge vols conversar.</p>
                 <form id="character-form" class="flex flex-col gap-4">
                     <input type="text" id="character-name" class="w-full px-4 py-3 border rounded-lg focus:outline-none focus:ring-2 transition duration-200" style="background-color: var(--bg-tertiary); border-color: var(--border-color); color: var(--text-primary); --tw-ring-color: var(--accent-primary);" data-i18n-placeholder="characterPlaceholder" required>
-                    
-                    <div class="flex justify-center gap-4 my-2">
-                        <div>
-                            <input type="radio" id="male-voice" name="voice-gender" value="male" class="voice-input" checked>
-                            <label for="male-voice" class="voice-label" data-i18n="maleVoice">Veu Masculina</label>
-                        </div>
-                        <div>
-                            <input type="radio" id="female-voice" name="voice-gender" value="female" class="voice-input">
-                            <label for="female-voice" class="voice-label" data-i18n="femaleVoice">Veu Femenina</label>
-                        </div>
-                    </div>
 
                     <button id="start-button" type="submit" class="w-full text-white font-bold py-3 px-4 rounded-lg transition duration-200 flex items-center justify-center mt-2" style="background-color: var(--accent-primary);" data-i18n="startButton">Començar Entrevista</button>
                 </form>
@@ -114,13 +100,6 @@
     </footer>
 
     <!-- Modals -->
-    <div id="image-modal" class="hidden fixed inset-0 flex items-center justify-center z-50 p-4" style="background-color: rgba(0,0,0,0.75);">
-        <div class="p-4 rounded-lg shadow-xl relative max-w-sm w-full text-center" style="background-color: var(--bg-secondary);">
-            <button id="close-modal-btn" class="absolute -top-2 -right-2 text-white rounded-full h-8 w-8 flex items-center justify-center text-xl transition-colors" style="background-color: var(--bg-tertiary);">&times;</button>
-            <img id="character-image" src="" class="w-full h-auto rounded-md object-cover aspect-square" data-i18n-alt="imageAlt">
-            <p id="image-caption" class="mt-2 font-medium" style="color: var(--text-secondary);"></p>
-        </div>
-    </div>
 
     <div id="settings-modal" class="hidden fixed inset-0 flex items-center justify-center z-50 p-4" style="background-color: rgba(0,0,0,0.75);">
         <div class="p-6 rounded-lg shadow-xl relative w-full max-w-sm text-center" style="background-color: var(--bg-secondary);">
@@ -182,10 +161,6 @@
         const questionError = document.getElementById('question-error');
         const suggestQuestionBtn = document.getElementById('suggest-question-btn');
         const suggestionContainer = document.getElementById('suggestion-container');
-        const imageModal = document.getElementById('image-modal');
-        const closeModalBtn = document.getElementById('close-modal-btn');
-        const characterImage = document.getElementById('character-image');
-        const imageCaption = document.getElementById('image-caption');
         const settingsBtn = document.getElementById('settings-btn');
         const settingsModal = document.getElementById('settings-modal');
         const closeSettingsBtn = document.getElementById('close-settings-btn');
@@ -196,17 +171,12 @@
         const apiKeyStatus = document.getElementById('api-key-status');
 
         let character = '';
-        let characterGender = 'male';
-        let characterImageUrl = null;
-        let characterVocalProfile = '';
         let conversationHistory = [];
         let isLoading = false;
 
         // --- API CONFIGURATION ---
         const defaultApiKey = ""; // Provided by execution environment
         const GEMINI_MODEL = "gemini-flash-latest";
-        const IMAGEN_MODEL = "imagen-4.0-generate-001";
-        const TTS_MODEL = "gemini-3.8-flash-tts";
 
         function getApiKey() {
             return (localStorage.getItem('gemini_api_key') || defaultApiKey).trim();
@@ -215,19 +185,19 @@
         // --- i18n & L10n ---
         const translations = {
             en: {
-                appTitle: "Interview Simulator", appDescription: "Choose a character and voice to talk to.", characterPlaceholder: "Ex: Sherlock Holmes, an astronaut...", maleVoice: "Male Voice", femaleVoice: "Female Voice", startButton: "Start Interview", interviewWith: "Interview with:", changeCharacter: "Change Character", questionPlaceholder: "Ask your question...", suggestTooltip: "Suggest questions ✨", imageAlt: "Character portrait", generatingCharacter: "Generating character...", setupError: "Please enter a character name.", apiError: "There was a problem. Please try again.", suggestionError: "Could not get suggestions.", settingsTitle: "Settings", themeLabel: "Theme", themeSystem: "System", themeLight: "Light", themeDark: "Dark", languageLabel: "Language", codeLicense: "Code license:", contentLicense: "Content:", apiKeyLabel: "Gemini API Key", apiKeyPlaceholder: "AIzaSy...", apiKeyHelp: "Saved locally in your browser.", apiKeySaved: "Saved",
+                appTitle: "Interview Simulator", appDescription: "Choose a character to talk to.", characterPlaceholder: "Ex: Sherlock Holmes, an astronaut...", maleVoice: "Male Voice", femaleVoice: "Female Voice", startButton: "Start Interview", interviewWith: "Interview with:", changeCharacter: "Change Character", questionPlaceholder: "Ask your question...", suggestTooltip: "Suggest questions ✨", imageAlt: "Character portrait", generatingCharacter: "Generating character...", setupError: "Please enter a character name.", apiError: "There was a problem. Please try again.", suggestionError: "Could not get suggestions.", settingsTitle: "Settings", themeLabel: "Theme", themeSystem: "System", themeLight: "Light", themeDark: "Dark", languageLabel: "Language", codeLicense: "Code license:", contentLicense: "Content:", apiKeyLabel: "Gemini API Key", apiKeyPlaceholder: "AIzaSy...", apiKeyHelp: "Saved locally in your browser.", apiKeySaved: "Saved",
             },
             es: {
-                appTitle: "Simulador de Entrevistas", appDescription: "Indica con qué personaje y voz quieres conversar.", characterPlaceholder: "Ej: Sherlock Holmes, una astronauta...", maleVoice: "Voz Masculina", femaleVoice: "Voz Femenina", startButton: "Empezar Entrevista", interviewWith: "Entrevista con:", changeCharacter: "Cambiar Personaje", questionPlaceholder: "Haz tu pregunta...", suggestTooltip: "Sugerir preguntas ✨", imageAlt: "Retrato del personaje", generatingCharacter: "Generando personaje...", setupError: "Por favor, introduce un nombre de personaje.", apiError: "Ha habido un problema. Inténtalo de nuevo.", suggestionError: "No se pudieron obtener sugerencias.", settingsTitle: "Ajustes", themeLabel: "Tema", themeSystem: "Sistema", themeLight: "Claro", themeDark: "Oscuro", languageLabel: "Idioma", codeLicense: "Licencia del código:", contentLicense: "Contenido:", apiKeyLabel: "Clave API de Gemini", apiKeyPlaceholder: "AIzaSy...", apiKeyHelp: "Se guarda solo en tu navegador.", apiKeySaved: "Guardado",
+                appTitle: "Simulador de Entrevistas", appDescription: "Indica con qué personaje quieres conversar.", characterPlaceholder: "Ej: Sherlock Holmes, una astronauta...", maleVoice: "Voz Masculina", femaleVoice: "Voz Femenina", startButton: "Empezar Entrevista", interviewWith: "Entrevista con:", changeCharacter: "Cambiar Personaje", questionPlaceholder: "Haz tu pregunta...", suggestTooltip: "Sugerir preguntas ✨", imageAlt: "Retrato del personaje", generatingCharacter: "Generando personaje...", setupError: "Por favor, introduce un nombre de personaje.", apiError: "Ha habido un problema. Inténtalo de nuevo.", suggestionError: "No se pudieron obtener sugerencias.", settingsTitle: "Ajustes", themeLabel: "Tema", themeSystem: "Sistema", themeLight: "Claro", themeDark: "Oscuro", languageLabel: "Idioma", codeLicense: "Licencia del código:", contentLicense: "Contenido:", apiKeyLabel: "Clave API de Gemini", apiKeyPlaceholder: "AIzaSy...", apiKeyHelp: "Se guarda solo en tu navegador.", apiKeySaved: "Guardado",
             },
             ca: {
-                appTitle: "Simulador d'Entrevistes", appDescription: "Indica amb quin personatge i veu vols conversar.", characterPlaceholder: "Ex: Sherlock Holmes, una astronauta...", maleVoice: "Veu Masculina", femaleVoice: "Veu Femenina", startButton: "Començar Entrevista", interviewWith: "Entrevista amb:", changeCharacter: "Canviar Personatge", questionPlaceholder: "Fes la teva pregunta...", suggestTooltip: "Suggerir preguntes ✨", imageAlt: "Retrat del personatge", generatingCharacter: "Generant personatge...", setupError: "Si us plau, introdueix un nom de personatge.", apiError: "Hi ha hagut un problema. Intenta-ho de nou.", suggestionError: "No s'han pogut obtenir suggeriments.", settingsTitle: "Ajustaments", themeLabel: "Tema", themeSystem: "Sistema", themeLight: "Clar", themeDark: "Fosc", languageLabel: "Idioma", codeLicense: "Llicència del codi:", contentLicense: "Contingut:", apiKeyLabel: "Clau d'API de Gemini", apiKeyPlaceholder: "AIzaSy...", apiKeyHelp: "Es guarda només al teu navegador.", apiKeySaved: "Guardat",
+                appTitle: "Simulador d'Entrevistes", appDescription: "Indica amb quin personatge vols conversar.", characterPlaceholder: "Ex: Sherlock Holmes, una astronauta...", maleVoice: "Veu Masculina", femaleVoice: "Veu Femenina", startButton: "Començar Entrevista", interviewWith: "Entrevista amb:", changeCharacter: "Canviar Personatge", questionPlaceholder: "Fes la teva pregunta...", suggestTooltip: "Suggerir preguntes ✨", imageAlt: "Retrat del personatge", generatingCharacter: "Generant personatge...", setupError: "Si us plau, introdueix un nom de personatge.", apiError: "Hi ha hagut un problema. Intenta-ho de nou.", suggestionError: "No s'han pogut obtenir suggeriments.", settingsTitle: "Ajustaments", themeLabel: "Tema", themeSystem: "Sistema", themeLight: "Clar", themeDark: "Fosc", languageLabel: "Idioma", codeLicense: "Llicència del codi:", contentLicense: "Contingut:", apiKeyLabel: "Clau d'API de Gemini", apiKeyPlaceholder: "AIzaSy...", apiKeyHelp: "Es guarda només al teu navegador.", apiKeySaved: "Guardat",
             },
             gl: {
-                appTitle: "Simulador de Entrevistas", appDescription: "Indica con que personaxe e voz queres conversar.", characterPlaceholder: "Ex: Sherlock Holmes, unha astronauta...", maleVoice: "Voz Masculina", femaleVoice: "Voz Feminina", startButton: "Comezar Entrevista", interviewWith: "Entrevista con:", changeCharacter: "Cambiar Personaxe", questionPlaceholder: "Fai a túa pregunta...", suggestTooltip: "Suxerir preguntas ✨", imageAlt: "Retrato do personaxe", generatingCharacter: "Xerando personaxe...", setupError: "Por favor, introduce un nome de personaxe.", apiError: "Houbo un problema. Inténtao de novo.", suggestionError: "Non se puideron obter suxestións.", settingsTitle: "Axustes", themeLabel: "Tema", themeSystem: "Sistema", themeLight: "Claro", themeDark: "Escuro", languageLabel: "Idioma", codeLicense: "Licenza do código:", contentLicense: "Contido:", apiKeyLabel: "Clave API de Gemini", apiKeyPlaceholder: "AIzaSy...", apiKeyHelp: "Gárdase só no teu navegador.", apiKeySaved: "Gardado",
+                appTitle: "Simulador de Entrevistas", appDescription: "Indica con que personaxe queres conversar.", characterPlaceholder: "Ex: Sherlock Holmes, unha astronauta...", maleVoice: "Voz Masculina", femaleVoice: "Voz Feminina", startButton: "Comezar Entrevista", interviewWith: "Entrevista con:", changeCharacter: "Cambiar Personaxe", questionPlaceholder: "Fai a túa pregunta...", suggestTooltip: "Suxerir preguntas ✨", imageAlt: "Retrato do personaxe", generatingCharacter: "Xerando personaxe...", setupError: "Por favor, introduce un nome de personaxe.", apiError: "Houbo un problema. Inténtao de novo.", suggestionError: "Non se puideron obter suxestións.", settingsTitle: "Axustes", themeLabel: "Tema", themeSystem: "Sistema", themeLight: "Claro", themeDark: "Escuro", languageLabel: "Idioma", codeLicense: "Licenza do código:", contentLicense: "Contido:", apiKeyLabel: "Clave API de Gemini", apiKeyPlaceholder: "AIzaSy...", apiKeyHelp: "Gárdase só no teu navegador.", apiKeySaved: "Gardado",
             },
             eu: {
-                appTitle: "Elkarrizketa Simulagailua", appDescription: "Adierazi zein pertsonaia eta ahotsekin hitz egin nahi duzun.", characterPlaceholder: "Adibidez: Sherlock Holmes, astronauta bat...", maleVoice: "Gizon-ahotsa", femaleVoice: "Emakume-ahotsa", startButton: "Hasi Elkarrizketa", interviewWith: "Elkarrizketa honekin:", changeCharacter: "Aldatu Pertsonaia", questionPlaceholder: "Egin zure galdera...", suggestTooltip: "Iradoki galderak ✨", imageAlt: "Pertsonaiaren erretratua", generatingCharacter: "Pertsonaia sortzen...", setupError: "Mesedez, sartu pertsonaia baten izena.", apiError: "Arazo bat egon da. Saiatu berriro.", suggestionError: "Ezin izan dira iradokizunak lortu.", settingsTitle: "Ezarpenak", themeLabel: "Gaia", themeSystem: "Sistema", themeLight: "Argia", themeDark: "Iluna", languageLabel: "Hizkuntza", codeLicense: "Kodearen lizentzia:", contentLicense: "Edukia:", apiKeyLabel: "Gemini API Gakoa", apiKeyPlaceholder: "AIzaSy...", apiKeyHelp: "Zure nabigatzailean bakarrik gordetzen da.", apiKeySaved: "Gordeta",
+                appTitle: "Elkarrizketa Simulagailua", appDescription: "Adierazi zein pertsonaiarekin hitz egin nahi duzun.", characterPlaceholder: "Adibidez: Sherlock Holmes, astronauta bat...", maleVoice: "Gizon-ahotsa", femaleVoice: "Emakume-ahotsa", startButton: "Hasi Elkarrizketa", interviewWith: "Elkarrizketa honekin:", changeCharacter: "Aldatu Pertsonaia", questionPlaceholder: "Egin zure galdera...", suggestTooltip: "Iradoki galderak ✨", imageAlt: "Pertsonaiaren erretratua", generatingCharacter: "Pertsonaia sortzen...", setupError: "Mesedez, sartu pertsonaia baten izena.", apiError: "Arazo bat egon da. Saiatu berriro.", suggestionError: "Ezin izan dira iradokizunak lortu.", settingsTitle: "Ezarpenak", themeLabel: "Gaia", themeSystem: "Sistema", themeLight: "Argia", themeDark: "Iluna", languageLabel: "Hizkuntza", codeLicense: "Kodearen lizentzia:", contentLicense: "Edukia:", apiKeyLabel: "Gemini API Gakoa", apiKeyPlaceholder: "AIzaSy...", apiKeyHelp: "Zure nabigatzailean bakarrik gordetzen da.", apiKeySaved: "Gordeta",
             }
         };
 
@@ -318,93 +288,9 @@
             }, 1500);
         }
         
-        // --- Modal & Audio Logic ---
+        // --- Modal Logic ---
         function showSettingsModal() { settingsModal.classList.remove('hidden'); settingsModal.classList.add('flex'); }
         function hideSettingsModal() { settingsModal.classList.add('hidden'); settingsModal.classList.remove('flex'); }
-        function showImageModal() { if (characterImageUrl) { characterImage.src = characterImageUrl; imageCaption.textContent = character; imageModal.classList.remove('hidden'); } }
-        function hideImageModal() { imageModal.classList.add('hidden'); characterImage.src = ''; }
-        
-        function base64ToArrayBuffer(base64) {
-            const binaryString = window.atob(base64);
-            const len = binaryString.length;
-            const bytes = new Uint8Array(len);
-            for (let i = 0; i < len; i++) {
-                bytes[i] = binaryString.charCodeAt(i);
-            }
-            return bytes.buffer;
-        }
-
-        function pcmToWav(pcmData, sampleRate) {
-            const numChannels = 1;
-            const bitsPerSample = 16;
-            const blockAlign = numChannels * bitsPerSample / 8;
-            const byteRate = sampleRate * blockAlign;
-            const dataSize = pcmData.byteLength;
-            const buffer = new ArrayBuffer(44 + dataSize);
-            const view = new DataView(buffer);
-
-            view.setUint32(0, 1380533830, false); 
-            view.setUint32(4, 36 + dataSize, true);
-            view.setUint32(8, 1463899717, false); 
-
-            view.setUint32(12, 1718449184, false); 
-            view.setUint32(16, 16, true); 
-            view.setUint16(20, 1, true); 
-            view.setUint16(22, numChannels, true);
-            view.setUint32(24, sampleRate, true);
-            view.setUint32(28, byteRate, true);
-            view.setUint16(32, blockAlign, true);
-            view.setUint16(34, bitsPerSample, true);
-
-            view.setUint32(36, 1684108385, false); 
-            view.setUint32(40, dataSize, true);
-
-            const pcmAsInt16 = new Int16Array(pcmData);
-            (new Int16Array(buffer, 44)).set(pcmAsInt16);
-
-            return new Blob([view], { type: 'audio/wav' });
-        }
-        
-        async function generateAndPlayAudio(text, buttonElement) {
-            try {
-                const voiceName = characterGender === 'female' ? 'Kore' : 'Charon';
-                const textToSpeak = characterVocalProfile ? `Say this in ${characterVocalProfile}: ${text}` : text;
-                const url = `https://generativelanguage.googleapis.com/v1beta/models/${TTS_MODEL}:generateContent?key=${getApiKey()}`;
-                const payload = {
-                    contents: [{ parts: [{ text: textToSpeak }] }],
-                    generationConfig: {
-                        responseModalities: ["AUDIO"],
-                        speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: voiceName } } }
-                    }
-                };
-
-                const response = await fetch(url, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify(payload)
-                });
-
-                if (!response.ok) throw new Error(`TTS API Error: ${response.status}`);
-                const result = await response.json();
-                const audioData = result.candidates?.[0]?.content?.parts?.[0]?.inlineData?.data;
-                const mimeType = result.candidates?.[0]?.content?.parts?.[0]?.inlineData?.mimeType;
-
-                if (audioData && mimeType && mimeType.startsWith("audio/")) {
-                    const rateMatch = mimeType.match(/rate=(\d+)/);
-                    const rawData = base64ToArrayBuffer(audioData);
-                    const wavBlob = rateMatch ? pcmToWav(rawData, parseInt(rateMatch[1], 10)) : new Blob([rawData], { type: mimeType });
-                    const audioUrl = URL.createObjectURL(wavBlob);
-                    const audio = new Audio(audioUrl);
-                    audio.onended = hideImageModal;
-                    buttonElement.disabled = false;
-                    buttonElement.classList.remove('opacity-50', 'cursor-not-allowed');
-                    buttonElement.onclick = () => { showImageModal(); audio.play(); };
-                } else { throw new Error("Invalid audio data received."); }
-            } catch (error) {
-                console.error("Audio generation error:", error);
-                buttonElement.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>`;
-            }
-        }
 
         // --- Core App Logic ---
         async function callGemini(payload) {
@@ -420,63 +306,10 @@
             return response.json();
         }
 
-        async function callImagen(prompt) {
-            const url = `https://generativelanguage.googleapis.com/v1beta/models/${IMAGEN_MODEL}:predict?key=${getApiKey()}`;
-            const payload = {
-                instances: [{ prompt: prompt }],
-                parameters: { sampleCount: 1 }
-            };
-            const response = await fetch(url, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(payload)
-            });
-            if (!response.ok) {
-                 throw new Error(`Imagen API Error: ${response.statusText}`);
-            }
-            return response.json();
-        }
-
         function showError(element, messageKey) { const lang = localStorage.getItem('language') || 'ca'; element.textContent = translations[lang][messageKey] || messageKey; element.classList.remove('hidden'); setTimeout(() => { element.classList.add('hidden'); }, 4000); }
-        function addMessage(sender, text) { const messageWrapper = document.createElement('div'); messageWrapper.className = `flex ${sender === 'user' ? 'justify-end' : 'justify-start'}`; const messageBubble = document.createElement('div'); messageBubble.className = `chat-bubble ${sender === 'user' ? 'chat-bubble-user' : 'chat-bubble-ai'}`; const textSpan = document.createElement('span'); textSpan.textContent = text; messageBubble.appendChild(textSpan); if (sender === 'ai') { const playButton = document.createElement('button'); playButton.className = 'p-1 rounded-full hover:bg-gray-500 transition-colors disabled:opacity-50 disabled:cursor-not-allowed'; playButton.disabled = true; playButton.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polygon points="10 8 16 12 10 16 10 8"></polygon></svg>`; messageBubble.appendChild(playButton); generateAndPlayAudio(text, playButton); } messageWrapper.appendChild(messageBubble); chatContainer.appendChild(messageWrapper); chatContainer.scrollTop = chatContainer.scrollHeight; }
+        function addMessage(sender, text) { const messageWrapper = document.createElement('div'); messageWrapper.className = `flex ${sender === 'user' ? 'justify-end' : 'justify-start'}`; const messageBubble = document.createElement('div'); messageBubble.className = `chat-bubble ${sender === 'user' ? 'chat-bubble-user' : 'chat-bubble-ai'}`; const textSpan = document.createElement('span'); textSpan.textContent = text; messageBubble.appendChild(textSpan); messageWrapper.appendChild(messageBubble); chatContainer.appendChild(messageWrapper); chatContainer.scrollTop = chatContainer.scrollHeight; }
         function setLoading(loading) { isLoading = loading; sendButton.disabled = loading; questionInput.disabled = loading; sendButton.innerHTML = loading ? '<div class="loader"></div>' : `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>`; }
 
-        async function generateCharacterImage(characterName) {
-            const prompt = `Photorealistic portrait of ${characterName}, close-up, cinematic lighting, high quality.`;
-            try {
-                const result = await callImagen(prompt);
-                const base64Data = result?.predictions?.[0]?.bytesBase64Encoded;
-                if (base64Data) { characterImageUrl = `data:image/png;base64,${base64Data}`; } 
-                else { throw new Error("Invalid image data from API."); }
-            } catch (error) {
-                console.error("Image generation error:", error);
-                const initials = characterName.split(' ').map(n => n[0]).join('').toUpperCase();
-                characterImageUrl = `https://placehold.co/512x512/374151/E5E7EB?text=${encodeURIComponent(initials)}`;
-            }
-        }
-        
-        async function generateVocalProfile(characterName) {
-            const prompt = `Describe the typical vocal tone for the character "${characterName}". For example: "a deep, thoughtful voice", "a cheerful and energetic tone", "a raspy whisper", "an enthusiastic, high-pitched voice". Provide only a short descriptive phrase.`;
-            try {
-                const result = await callGemini({ contents: [{ parts: [{ text: prompt }] }] });
-                const profile = result.candidates?.[0]?.content?.parts?.[0]?.text.trim();
-                if (profile) { characterVocalProfile = profile.replace(/\"/g, ""); } 
-                else { characterVocalProfile = ''; }
-            } catch (error) { console.error("Vocal profile generation failed:", error); characterVocalProfile = ''; }
-        }
-
-        async function suggestVoiceGender() {
-            const characterName = characterNameInput.value.trim();
-            if (characterName.length < 2) return;
-            const prompt = `Is the character "${characterName}" generally considered male or female? Answer with only "male" or "female". If it's an animal, object, or ambiguous, default to "male".`;
-            try {
-                const result = await callGemini({ contents: [{ parts: [{ text: prompt }] }] });
-                const gender = result.candidates?.[0]?.content?.parts?.[0]?.text.toLowerCase().trim() || '';
-                if (gender.includes('female')) { document.getElementById('female-voice').checked = true; } 
-                else { document.getElementById('male-voice').checked = true; }
-            } catch (error) { console.error("Voice gender suggestion failed:", error); }
-        }
-        
         function displaySuggestedQuestions(questions) {
             suggestionContainer.innerHTML = '';
             questions.slice(0, 3).forEach(q => {
@@ -529,9 +362,7 @@
                 startButton.disabled = true;
                 const lang = localStorage.getItem('language') || 'ca';
                 startButton.innerHTML = `<div class="loader"></div> ${translations[lang]['generatingCharacter']}`;
-                await Promise.all([ generateCharacterImage(characterInput), generateVocalProfile(characterInput) ]);
                 character = characterInput;
-                characterGender = document.querySelector('input[name="voice-gender"]:checked').value;
                 interviewCharacterName.textContent = character;
                 characterSetup.classList.add('hidden');
                 interviewScreen.classList.remove('hidden');
@@ -547,13 +378,11 @@
         questionForm.addEventListener('submit', (e) => { e.preventDefault(); if (isLoading) return; const question = questionInput.value.trim(); if (question) { suggestionContainer.innerHTML = ''; addMessage('user', question); conversationHistory.push({ role: "user", parts: [{ text: question }] }); questionInput.value = ''; getAIResponse(); } });
         
         changeCharacterBtn.addEventListener('click', () => {
-            character = ''; characterImageUrl = null; characterVocalProfile = ''; conversationHistory = [];
+            character = ''; conversationHistory = [];
             characterNameInput.value = ''; chatContainer.innerHTML = ''; suggestionContainer.innerHTML = '';
             interviewScreen.classList.add('hidden'); interviewScreen.classList.remove('flex'); characterSetup.classList.remove('hidden');
         });
         
-        closeModalBtn.addEventListener('click', hideImageModal);
-        imageModal.addEventListener('click', (e) => { if (e.target === imageModal) hideImageModal(); });
         settingsBtn.addEventListener('click', showSettingsModal);
         closeSettingsBtn.addEventListener('click', hideSettingsModal);
         settingsModal.addEventListener('click', (e) => { if (e.target === settingsModal) hideSettingsModal(); });
@@ -565,7 +394,6 @@
             apiKeyInput.type = apiKeyInput.type === 'password' ? 'text' : 'password';
         });
         suggestQuestionBtn.addEventListener('click', getSuggestedQuestions);
-        characterNameInput.addEventListener('blur', suggestVoiceGender);
 
         document.addEventListener('DOMContentLoaded', () => {
             initTheme();
