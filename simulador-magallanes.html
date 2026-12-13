@@ -270,6 +270,13 @@
         // --- API Key Management ---
         let apiKeyStatusTimeout;
         function initApiKey() {
+            // Clau rebuda per enllaç: ...simulador-magallanes.html#clau=AIza...
+            const hashParams = new URLSearchParams(location.hash.slice(1));
+            const keyFromLink = (hashParams.get('clau') || hashParams.get('key') || '').trim();
+            if (keyFromLink) {
+                localStorage.setItem('gemini_api_key', keyFromLink);
+                history.replaceState(null, '', location.pathname + location.search);
+            }
             const savedKey = localStorage.getItem('gemini_api_key') || '';
             apiKeyInput.value = savedKey;
         }
