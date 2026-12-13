@@ -275,7 +275,13 @@
             const keyFromLink = (hashParams.get('clau') || hashParams.get('key') || '').trim();
             if (keyFromLink) {
                 localStorage.setItem('gemini_api_key', keyFromLink);
+                localStorage.setItem('gemini_key_from_link', '1');
                 history.replaceState(null, '', location.pathname + location.search);
+            }
+            // Si la clau ha arribat per enllaç, no es mostra a la roda dentada
+            if (localStorage.getItem('gemini_key_from_link') === '1' && localStorage.getItem('gemini_api_key')) {
+                apiKeyInput.closest('.pt-2').style.display = 'none';
+                return;
             }
             const savedKey = localStorage.getItem('gemini_api_key') || '';
             apiKeyInput.value = savedKey;
