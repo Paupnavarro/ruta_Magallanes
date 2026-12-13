@@ -330,7 +330,7 @@
             const prompt = `You are an expert interviewer. Suggest 3 short and interesting interview questions for ${character}. The questions should be appropriate for their known personality. Return ONLY a JSON array of strings.`;
             try {
                 const result = await callGemini({ contents: [{ parts: [{ text: prompt }] }] });
-                const responseText = result.candidates?.[0]?.content?.parts?.[0]?.text;
+                const responseText = (result.candidates?.[0]?.content?.parts || []).filter(p => p.text && !p.thought).map(p => p.text).join('');
                 if (responseText) {
                     const jsonString = responseText.replace(/```json\n?|\n?```/g, '').trim();
                     const questions = JSON.parse(jsonString);
@@ -421,7 +421,7 @@ la sensació d'estar parlant amb una persona viva
 del segle XVI.`;
             try {
                 const result = await callGemini({ contents: conversationHistory, systemInstruction: { parts: [{ text: systemPrompt }] } });
-                const aiText = result.candidates?.[0]?.content?.parts?.[0]?.text;
+                const aiText = (result.candidates?.[0]?.content?.parts || []).filter(p => p.text && !p.thought).map(p => p.text).join('');
                 if (aiText) { addMessage('ai', aiText); conversationHistory.push({ role: "model", parts: [{ text: aiText }] }); } 
                 else { throw new Error("Invalid text response."); }
             } catch (error) { console.error("AI response error:", error); showError(questionError, "apiError"); if (conversationHistory.length > 0 && conversationHistory[conversationHistory.length - 1].role === 'user') { conversationHistory.pop(); }
