@@ -457,7 +457,7 @@ del segle XVI.`;
                 characterSetup.classList.add('hidden');
                 interviewScreen.classList.remove('hidden');
                 interviewScreen.classList.add('flex');
-                const confirmationText = `Entès. Estic a punt per assumir el paper de ${character}.`;
+                const confirmationText = `Entès. Ara soc ${character}. Pots començar l'entrevista.`;
                 addMessage('ai', confirmationText);
                 conversationHistory = [{ role: "model", parts: [{ text: confirmationText }] }];
                 startButton.disabled = false;
